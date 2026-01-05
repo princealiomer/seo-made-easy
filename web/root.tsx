@@ -62,7 +62,7 @@ export const Layout = ({ children }: { children: React.ReactNode; }) => {
         <Links />
       </head>
       <body>
-        <Suspense fallback={<FullPageSpinner />}>
+        <Suspense fallback={null}>
           {children}
         </Suspense>
         <ScrollRestoration />
