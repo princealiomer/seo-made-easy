@@ -17,7 +17,7 @@ import polarisStyles from "@shopify/polaris/build/esm/styles.css?url";
 import { Suspense } from "react";
 import { api } from "./api";
 import { AdaptorLink } from "./components/AdaptorLink";
-import { FullPageSpinner } from "./components/FullPageSpinner";
+
 import { ProductionErrorBoundary, DevelopmentErrorBoundary } from "gadget-server/react-router";
 
 import type { Route } from "./+types/root";

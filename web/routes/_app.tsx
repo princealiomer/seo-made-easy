@@ -2,7 +2,7 @@ import { useGadget } from "@gadgetinc/react-shopify-app-bridge";
 import { useLoaderData, Outlet } from "react-router";
 import { Page, Card, Text, Box } from "@shopify/polaris";
 import { NavMenu } from "../components/NavMenu";
-import { FullPageSpinner } from "../components/FullPageSpinner";
+
 import type { Route } from "./+types/_app";
 import { useEffect, useState } from "react";
 
