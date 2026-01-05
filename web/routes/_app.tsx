@@ -11,16 +11,16 @@ export const loader = async ({ context }: Route.LoaderArgs) => {
 };
 
 export default function () {
-  const { isAuthenticated, loading } = useGadget();
-  const [isClient, setIsClient] = useState(false);
+  const { isAuthenticated } = useGadget();
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setIsClient(true);
+    setMounted(true);
   }, []);
 
-  // During SSR and initial hydration, always render the authenticated layout
-  // to avoid hydration mismatch
-  if (!isClient || loading) {
+  // Always render the authenticated layout to avoid hydration mismatch
+  // Authentication redirects will be handled by App Bridge
+  if (!mounted) {
     return (
       <>
         <NavMenu />
@@ -29,14 +29,13 @@ export default function () {
     );
   }
 
-  // After hydration, check authentication
-  return isAuthenticated ? (
+  // After mount, we can check authentication if needed
+  // For Shopify embedded apps, we typically always show the authenticated layout
+  return (
     <>
       <NavMenu />
       <Outlet />
     </>
-  ) : (
-    <Unauthenticated />
   );
 }
 
