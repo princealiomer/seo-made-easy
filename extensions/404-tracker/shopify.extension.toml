@@ -1,7 +1,7 @@
 type = "theme"
 name = "404 Error Tracker"
 
-[[extensions.snippets]]
-name = "track-404"
+[[extensions.blocks]]
+type = "app"
+name = "404 Tracker"
 target = "head"
-
