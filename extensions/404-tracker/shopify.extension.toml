@@ -3,3 +3,5 @@ name = "404 Error Tracker"
 
 [[extensions.snippets]]
 name = "track-404"
+target = "head"
+
