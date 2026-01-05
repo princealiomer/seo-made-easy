@@ -1,7 +1,6 @@
-type = "theme"
-name = "SEO Schema Injector"
 
-[[extensions.blocks]]
-type = "app"
-name = "Product Schema"
-target = "head"
+uid = "b47b095b-11f7-c302-e5ef-6e2024016f1c8a91039f"
+type = "theme"
+name = "SEO Made Easy Extensions"
+
+

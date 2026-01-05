@@ -93,13 +93,19 @@ export default function SeoDashboard() {
 
         // Meta title completion (25% weight)
         const productsWithMetaTitle = products.filter(
-            (p) => p.seo?.title && p.seo.title.trim() !== ""
+            (p) => {
+                const seo = p.seo as { title?: string; description?: string } | null;
+                return seo?.title && seo.title.trim() !== "";
+            }
         ).length;
         const metaTitleScore = (productsWithMetaTitle / totalProducts) * 25;
 
         // Meta description completion (25% weight)
         const productsWithMetaDesc = products.filter(
-            (p) => p.seo?.description && p.seo.description.trim() !== ""
+            (p) => {
+                const seo = p.seo as { title?: string; description?: string } | null;
+                return seo?.description && seo.description.trim() !== "";
+            }
         ).length;
         const metaDescScore = (productsWithMetaDesc / totalProducts) * 25;
 
@@ -123,17 +129,17 @@ export default function SeoDashboard() {
                 {product.title}
             </Link>,
             <InlineStack gap="200" key={`badges-${product.productId}`}>
-                <Badge tone="critical">No Alt Text ({product.missingAltCount})</Badge>
+                <Badge tone="critical">{`No Alt Text (${product.missingAltCount})`}</Badge>
             </InlineStack>,
             <ProgressBar
                 progress={product.altTextCompletionPercent}
                 size="small"
                 tone={
-                    product.altTextCompletionPercent >= 80
+                    (product.altTextCompletionPercent >= 80
                         ? "success"
                         : product.altTextCompletionPercent >= 50
                             ? "primary"
-                            : "critical"
+                            : "critical") as "success" | "primary" | "critical"
                 }
                 key={`progress-${product.productId}`}
             />,
@@ -182,11 +188,11 @@ export default function SeoDashboard() {
                                 progress={healthScore}
                                 size="large"
                                 tone={
-                                    healthScore >= 80
+                                    (healthScore >= 80
                                         ? "success"
                                         : healthScore >= 50
                                             ? "primary"
-                                            : "critical"
+                                            : "critical") as "success" | "primary" | "critical"
                                 }
                             />
                             <Text variant="bodyMd" as="p" tone="subdued">

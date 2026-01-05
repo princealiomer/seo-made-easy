@@ -18,6 +18,12 @@ import { SearchIcon } from "@shopify/polaris-icons";
 import { useCallback, useMemo, useState } from "react";
 import { api } from "../api";
 
+interface ShopifyCollection {
+    id: string;
+    title: string;
+    productsCount: number;
+}
+
 export default function BulkMetaTitles() {
     const [selectedCollectionId, setSelectedCollectionId] = useState<string>("");
     const [titleTemplate, setTitleTemplate] = useState<string>(
@@ -36,17 +42,32 @@ export default function BulkMetaTitles() {
     );
 
     // Fetch collections
-    const [{ data: collections, fetching: fetchingCollections }] = useFindMany(
-        api.shopifyCollection,
-        {
-            select: {
-                id: true,
-                title: true,
-                productsCount: true,
-            },
-            first: 100,
-        }
-    );
+    // @ts-ignore
+    const [{ data: smartCollections, fetching: fetchingSmart }] = useFindMany(api.shopifySmartCollection, {
+        select: {
+            id: true,
+            title: true,
+            productsCount: true,
+        },
+        first: 50,
+    });
+
+    // @ts-ignore
+    const [{ data: customCollections, fetching: fetchingCustom }] = useFindMany(api.shopifyCustomCollection, {
+        select: {
+            id: true,
+            title: true,
+            productsCount: true,
+        },
+        first: 50,
+    });
+
+    const collections = [
+        ...((smartCollections as any[])?.map(c => ({ ...c, type: 'smart' })) || []),
+        ...((customCollections as any[])?.map(c => ({ ...c, type: 'custom' })) || [])
+    ] as any[];
+
+    const fetchingCollections = fetchingSmart || fetchingCustom;
 
     // Filter collections based on input
     const updateText = useCallback(
@@ -59,9 +80,9 @@ export default function BulkMetaTitles() {
             }
 
             const filterRegex = new RegExp(value, "i");
-            const resultOptions = collections
-                .filter((collection) => collection.title?.match(filterRegex))
-                .map((collection) => ({
+            const resultOptions = (collections || [])
+                .filter((collection: any) => collection.title?.match(filterRegex))
+                .map((collection: any) => ({
                     value: collection.id,
                     label: collection.title || "Untitled Collection",
                 }));
@@ -77,7 +98,7 @@ export default function BulkMetaTitles() {
             setSelectedCollectionId(selectedValue);
 
             const selectedCollection = collections?.find(
-                (c) => c.id === selectedValue
+                (c: any) => c.id === selectedValue
             );
             setInputValue(selectedCollection?.title || "");
             setOptions([]);
@@ -86,7 +107,7 @@ export default function BulkMetaTitles() {
     );
 
     const selectedCollection = useMemo(
-        () => collections?.find((c) => c.id === selectedCollectionId),
+        () => collections?.find((c: any) => c.id === selectedCollectionId),
         [collections, selectedCollectionId]
     );
 
@@ -104,7 +125,7 @@ export default function BulkMetaTitles() {
 
         try {
             // Call the bulk update action
-            const result = await api.bulkUpdateCollectionMetaTitles({
+            const result = await (api as any).bulkUpdateCollectionMetaTitles({
                 collectionId: selectedCollectionId,
                 titleTemplate: titleTemplate,
             });
@@ -133,7 +154,7 @@ export default function BulkMetaTitles() {
             onChange={updateText}
             label="Select Collection"
             value={inputValue}
-            prefix={<Icon source={SearchIcon} />}
+            prefix={<Icon source={SearchIcon as any} />}
             placeholder="Search collections..."
             autoComplete="off"
         />

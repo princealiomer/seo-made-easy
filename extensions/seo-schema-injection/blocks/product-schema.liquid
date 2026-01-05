@@ -179,7 +179,7 @@
 
   {%- comment -%} FAQ Schema (if FAQs exist for this product) {%- endcomment -%}
   {% if product.metafields.seo_app.faqs %}
-    {% assign faqs = product.metafields.seo_app.faqs | parse_json %}
+    {% assign faqs = product.metafields.seo_app.faqs.value %}
     {% if faqs.size > 0 %}
     <script type="application/ld+json">
     {
@@ -275,3 +275,58 @@
   {% endif %}
 }
 </script>
+
+{%- comment -%} Local Business Schema {%- endcomment -%}
+{% if shop.metafields.seo_app.local_business_data %}
+{% assign business = shop.metafields.seo_app.local_business_data.value %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "{{ business.type | default: 'LocalBusiness' }}",
+  "name": {{ business.name | default: shop.name | json }},
+  "image": {{ business.image | default: shop.brand.logo | image_url | json }},
+  "@id": "{{ shop.url }}",
+  "url": "{{ shop.url }}",
+  "telephone": {{ business.telephone | json }},
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": {{ business.address.street | json }},
+    "addressLocality": {{ business.address.city | json }},
+    "addressRegion": {{ business.address.region | json }},
+    "postalCode": {{ business.address.postalCode | json }},
+    "addressCountry": {{ business.address.country | json }}
+  }
+  {% if business.geo %}
+  ,"geo": {
+    "@type": "GeoCoordinates",
+    "latitude": {{ business.geo.latitude | json }},
+    "longitude": {{ business.geo.longitude | json }}
+  }
+  {% endif %}
+  {% if business.opening_hours %}
+  {% assign hours = business.opening_hours.value %}
+  ,"openingHoursSpecification": [
+    {% for hour in hours %}
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": {{ hour.day | json }},
+      "opens": {{ hour.opens | json }},
+      "closes": {{ hour.closes | json }}
+    }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ]
+  {% endif %}
+  {% if business.priceRange %}
+  ,"priceRange": {{ business.priceRange | json }}
+  {% endif %}
+}
+</script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Product Schema",
+  "target": "head",
+  "settings": []
+}
+{% endschema %}

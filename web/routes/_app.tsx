@@ -1,36 +1,23 @@
-import { useGadget } from "@gadgetinc/react-shopify-app-bridge";
-import { useLoaderData, Outlet } from "react-router";
-import { Page, Card, Text, Box } from "@shopify/polaris";
+import { useState, useEffect } from "react";
+import type { HeadersFunction, LoaderFunctionArgs } from "react-router";
+import { Link, Outlet, useLoaderData, useLocation } from "react-router";
+import { Provider as GadgetProvider, useGadget } from "@gadgetinc/react-shopify-app-bridge";
+import { Boundary } from "@shopify/polaris/build/esm/components/Boundary";
 import { NavMenu } from "../components/NavMenu";
-
-import type { Route } from "./+types/_app";
-import { useEffect, useState } from "react";
-
-export const loader = async ({ context }: Route.LoaderArgs) => {
-  return { gadgetConfig: context.gadgetConfig };
-};
+import { FullPageSpinner } from "../components/FullPageSpinner";
 
 export default function () {
-  const { isAuthenticated } = useGadget();
-  const [mounted, setMounted] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
+  const { isAuthenticated, loading } = useGadget();
 
   useEffect(() => {
-    setMounted(true);
+    setIsHydrated(true);
   }, []);
 
-  // Always render the authenticated layout to avoid hydration mismatch
-  // Authentication redirects will be handled by App Bridge
-  if (!mounted) {
-    return (
-      <>
-        <NavMenu />
-        <Outlet />
-      </>
-    );
+  if (loading || !isHydrated) {
+    return <FullPageSpinner />;
   }
 
-  // After mount, we can check authentication if needed
-  // For Shopify embedded apps, we typically always show the authenticated layout
   return (
     <>
       <NavMenu />
@@ -39,28 +26,20 @@ export default function () {
   );
 }
 
-const Unauthenticated = () => {
-  const { gadgetConfig } = useLoaderData<typeof loader>();
+export function ErrorBoundary() {
+  return <Boundary />;
+}
 
-  return (
-    <Page>
-      <div style={{ height: "80px" }}>
-        <Card padding="500">
-          <Text variant="headingLg" as="h1">
-            App must be viewed in the Shopify Admin
-          </Text>
-          <Box paddingBlockStart="200">
-            <Text variant="bodyLg" as="p">
-              Edit this page:{" "}
-              <a
-                href={`/edit/${gadgetConfig.environment}/files/web/routes/_app.tsx`}
-              >
-                web/routes/_app.tsx
-              </a>
-            </Text>
-          </Box>
-        </Card>
-      </div>
-    </Page>
-  );
+export const headers: HeadersFunction = (args) => {
+  return {
+    "Server-Timing": "app;desc=\"Shopify App\"",
+  };
+};
+
+export const loader = async ({ request }: LoaderFunctionArgs) => {
+  const url = new URL(request.url);
+  if (url.searchParams.get("shop")) {
+    return null;
+  }
+  return null;
 };

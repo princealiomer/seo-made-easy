@@ -16,6 +16,7 @@ import {
     Text,
     TextField,
     Toast,
+    Tag,
 } from "@shopify/polaris";
 import { SearchIcon } from "@shopify/polaris-icons";
 import { useCallback, useState } from "react";
@@ -112,7 +113,7 @@ export default function ImageSEO() {
 
         try {
             const result = await api.bulkUpdateImageAltText({
-                productIds: selectedProducts,
+                productIds: selectedProducts as any,
                 altTemplate: altTemplate,
                 imagePosition: imagePosition,
             });
@@ -186,13 +187,13 @@ export default function ImageSEO() {
                                     Available Variables:
                                 </Text>
                                 <InlineStack gap="200" wrap>
-                                    <Badge tone="info">{"{product.title}"}</Badge>
-                                    <Badge tone="info">{"{product.type}"}</Badge>
-                                    <Badge tone="info">{"{color}"}</Badge>
-                                    <Badge tone="info">{"{variant}"}</Badge>
-                                    <Badge tone="info">{"{position}"}</Badge>
-                                    <Badge tone="info">{"{shop.name}"}</Badge>
-                                    <Badge tone="info">{"{vendor}"}</Badge>
+                                    <Badge tone="info">{`{product.title}`}</Badge>
+                                    <Badge tone="info">{`{product.type}`}</Badge>
+                                    <Badge tone="info">{`{color}`}</Badge>
+                                    <Badge tone="info">{`{variant}`}</Badge>
+                                    <Badge tone="info">{`{position}`}</Badge>
+                                    <Badge tone="info">{`{shop.name}`}</Badge>
+                                    <Badge tone="info">{`{vendor}`}</Badge>
                                 </InlineStack>
                             </BlockStack>
 
@@ -241,13 +242,12 @@ export default function ImageSEO() {
                                         {selectedProducts.map((productId) => {
                                             const product = products?.find((p) => p.id === productId);
                                             return (
-                                                <Badge
+                                                <Tag
                                                     key={productId}
-                                                    tone="info"
-                                                    onDismiss={() => removeProduct(productId)}
+                                                    onRemove={() => removeProduct(productId)}
                                                 >
                                                     {product?.title || productId}
-                                                </Badge>
+                                                </Tag>
                                             );
                                         })}
                                     </InlineStack>

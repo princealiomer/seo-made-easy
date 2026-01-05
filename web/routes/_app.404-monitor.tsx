@@ -111,8 +111,8 @@ export default function NotFoundMonitor() {
         <Link url={error.requestedUrl} removeUnderline key={`url-${error.id}`}>
             <code>{error.requestedUrl}</code>
         </Link>,
-        <Badge key={`hits-${error.id}`} tone="warning">
-            {String(error.hitCount || 0)} hits
+        <Badge key={`hits-${error.id}`} tone="attention">
+            {`${error.hitCount || 0} hits`}
         </Badge>,
         <Text variant="bodyMd" as="span" key={`first-${error.id}`} tone="subdued">
             {error.firstSeen ? new Date(error.firstSeen).toLocaleDateString() : "N/A"}
@@ -130,7 +130,7 @@ export default function NotFoundMonitor() {
                         : "info"
             }
         >
-            {error.status}
+            {`${error.status}`}
         </Badge>,
         error.status === "active" ? (
             <Button
