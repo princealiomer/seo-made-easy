@@ -1,0 +1,7 @@
+type = "theme"
+name = "SEO Schema Injector"
+
+[[extensions.blocks]]
+type = "app"
+name = "Product Schema"
+target = "head"

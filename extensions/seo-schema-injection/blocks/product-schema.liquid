@@ -1,0 +1,277 @@
+{% comment %}
+  Advanced Product Schema - Extended with AggregateRating, VideoObject, and Enhanced Offers
+  Automatically detects review apps and product videos
+{% endcomment %}
+
+{% if product %}
+  {%- comment -%} Enhanced Product Schema {%- endcomment -%}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org/",
+    "@type": "Product",
+    "name": {{ product.title | json }},
+    "image": [
+      {% if product.featured_image %}{{ product.featured_image | image_url: width: 1200 | json }}{% endif %}
+      {% for image in product.images limit: 5 offset: 1 %}
+        {% if product.featured_image %},{% endif %}
+        {{ image | image_url: width: 1200 | json }}
+      {% endfor %}
+    ],
+    "description": {{ product.description | strip_html | truncate: 500 | json }},
+    {% if product.selected_or_first_available_variant.sku != blank %}
+    "sku": {{ product.selected_or_first_available_variant.sku | json }},
+    {% endif %}
+    "brand": {
+      "@type": "Brand",
+      "name": {{ shop.name | json }}
+      {% if shop.brand.logo %}
+      ,"logo": {{ shop.brand.logo | image_url | json }}
+      {% endif %}
+    },
+    "offers": {
+      "@type": "Offer",
+      "url": {{ product.url | prepend: shop.url | json }},
+      "priceCurrency": {{ cart.currency.iso_code | json }},
+      "price": {{ product.selected_or_first_available_variant.price | divided_by: 100.0 | json }},
+      "availability": "https://schema.org/{% if product.selected_or_first_available_variant.available %}InStock{% else %}OutOfStock{% endif %}",
+      "itemCondition": "https://schema.org/NewCondition",
+      "priceValidUntil": "{{ 'now' | date: '%s' | plus: 31536000 | date: '%Y-%m-%d' }}",
+      "seller": {
+        "@type": "Organization",
+        "name": {{ shop.name | json }}
+      }
+      {% if product.selected_or_first_available_variant.compare_at_price %}
+      ,
+      "priceSpecification": {
+        "@type": "PriceSpecification",
+        "price": {{ product.selected_or_first_available_variant.price | divided_by: 100.0 | json }},
+        "priceCurrency": {{ cart.currency.iso_code | json }}
+      }
+      {% endif %}
+    }
+    {% comment %} Auto-detect review apps and add AggregateRating {% endcomment %}
+    {% assign has_reviews = false %}
+    {% assign rating_value = 0 %}
+    {% assign review_count = 0 %}
+    
+    {% comment %} Judge.me {% endcomment %}
+    {% if product.metafields.judgeme.rating %}
+      {% assign has_reviews = true %}
+      {% assign rating_value = product.metafields.judgeme.rating %}
+      {% assign review_count = product.metafields.judgeme.review_count | default: 1 %}
+    {% endif %}
+    
+    {% comment %} Loox {% endcomment %}
+    {% if product.metafields.loox.avg_rating %}
+      {% assign has_reviews = true %}
+      {% assign rating_value = product.metafields.loox.avg_rating %}
+      {% assign review_count = product.metafields.loox.num_reviews | default: 1 %}
+    {% endif %}
+    
+    {% comment %} Yotpo {% endcomment %}
+    {% if product.metafields.yotpo.reviews_average %}
+      {% assign has_reviews = true %}
+      {% assign rating_value = product.metafields.yotpo.reviews_average %}
+      {% assign review_count = product.metafields.yotpo.reviews_count | default: 1 %}
+    {% endif %}
+    
+    {% comment %} Stamped.io {% endcomment %}
+    {% if product.metafields.stamped.reviews_average %}
+      {% assign has_reviews = true %}
+      {% assign rating_value = product.metafields.stamped.reviews_average %}
+      {% assign review_count = product.metafields.stamped.reviews_count | default: 1 %}
+    {% endif %}
+    
+    {% comment %} Generic reviews metafield {% endcomment %}
+    {% if product.metafields.reviews.rating %}
+      {% assign has_reviews = true %}
+      {% assign rating_value = product.metafields.reviews.rating %}
+      {% assign review_count = product.metafields.reviews.count | default: 1 %}
+    {% endif %}
+    
+    {% if has_reviews and rating_value > 0 %}
+    ,
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": "{{ rating_value }}",
+      "reviewCount": "{{ review_count }}",
+      "bestRating": "5",
+      "worstRating": "1"
+    }
+    {% endif %}
+    {% comment %} Check for product videos {% endcomment %}
+    {% if product.media %}
+      {% assign has_video = false %}
+      {% for media in product.media %}
+        {% if media.media_type == 'video' or media.media_type == 'external_video' %}
+          {% assign has_video = true %}
+          {% break %}
+        {% endif %}
+      {% endfor %}
+      
+      {% if has_video %}
+      ,
+      "video": [
+        {% for media in product.media %}
+          {% if media.media_type == 'video' or media.media_type == 'external_video' %}
+          {
+            "@type": "VideoObject",
+            "name": {{ product.title | json }},
+            "description": {{ product.description | strip_html | truncate: 200 | json }},
+            "thumbnailUrl": {{ media.preview_image | image_url | json }},
+            "uploadDate": "{{ product.created_at | date: '%Y-%m-%d' }}"
+            {% if media.sources[0].url %}
+            ,"contentUrl": "{{ media.sources[0].url }}"
+            {% endif %}
+          }{% unless forloop.last %},{% endunless %}
+          {% endif %}
+        {% endfor %}
+      ]
+      {% endif %}
+    {% endif %}
+  }
+  </script>
+
+  {%- comment -%} Breadcrumb Schema {%- endcomment -%}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": {{ shop.url | json }}
+      }
+      {% if collection %}
+      ,
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": {{ collection.title | json }},
+        "item": {{ collection.url | prepend: shop.url | json }}
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": {{ product.title | json }},
+        "item": {{ product.url | prepend: shop.url | json }}
+      }
+      {% else %}
+      ,
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Products",
+        "item": "{{ shop.url }}/collections/all"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": {{ product.title | json }},
+        "item": {{ product.url | prepend: shop.url | json }}
+      }
+      {% endif %}
+    ]
+  }
+  </script>
+
+  {%- comment -%} FAQ Schema (if FAQs exist for this product) {%- endcomment -%}
+  {% if product.metafields.seo_app.faqs %}
+    {% assign faqs = product.metafields.seo_app.faqs | parse_json %}
+    {% if faqs.size > 0 %}
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {% for faq in faqs %}
+        {
+          "@type": "Question",
+          "name": {{ faq.question | json }},
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": {{ faq.answer | json }}
+          }
+        }{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      ]
+    }
+    </script>
+    {% endif %}
+  {% endif %}
+{% endif %}
+
+{%- comment -%} Collection Breadcrumbs {%- endcomment -%}
+{% if collection and product == blank %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": {{ shop.url | json }}
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": {{ collection.title | json }},
+        "item": {{ collection.url | prepend: shop.url | json }}
+      }
+    ]
+  }
+  </script>
+{% endif %}
+
+{%- comment -%} WebSite Schema with Search Action (on all pages) {%- endcomment -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": {{ shop.name | json }},
+  "url": {{ shop.url | json }},
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "{{ shop.url }}/search?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+{%- comment -%} Organization Schema (on all pages) {%- endcomment -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": {{ shop.name | json }},
+  "url": {{ shop.url | json }}
+  {% if shop.brand.logo %}
+  ,"logo": {{ shop.brand.logo | image_url | json }}
+  {% endif %}
+  {% if shop.email %}
+  ,"email": {{ shop.email | json }}
+  {% endif %}
+  {% assign social_links = "" %}
+  {% if shop.metafields.seo_app.social_facebook %}{% assign social_links = social_links | append: shop.metafields.seo_app.social_facebook | append: "," %}{% endif %}
+  {% if shop.metafields.seo_app.social_twitter %}{% assign social_links = social_links | append: shop.metafields.seo_app.social_twitter | append: "," %}{% endif %}
+  {% if shop.metafields.seo_app.social_instagram %}{% assign social_links = social_links | append: shop.metafields.seo_app.social_instagram | append: "," %}{% endif %}
+  {% if shop.metafields.seo_app.social_linkedin %}{% assign social_links = social_links | append: shop.metafields.seo_app.social_linkedin %}{% endif %}
+  {% if social_links != "" %}
+  ,"sameAs": [
+    {% assign links_array = social_links | split: "," %}
+    {% for link in links_array %}
+      {% if link != "" %}
+        {{ link | json }}{% unless forloop.last %},{% endunless %}
+      {% endif %}
+    {% endfor %}
+  ]
+  {% endif %}
+}
+</script>

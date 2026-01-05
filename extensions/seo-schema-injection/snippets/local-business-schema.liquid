@@ -1,0 +1,85 @@
+{% comment %}
+  LocalBusiness Schema - Appears on all pages for local SEO
+  Data comes from app settings (localBusinessSettings model)
+{% endcomment %}
+
+{% if shop.metafields.seo_app.local_business_enabled %}
+  {% assign business = shop.metafields.seo_app.local_business_data | parse_json %}
+  
+  {% if business %}
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "{{ business.type | default: 'LocalBusiness' }}",
+      "name": {{ business.name | json }},
+      {% if business.description %}
+      "description": {{ business.description | json }},
+      {% endif %}
+      {% if business.image %}
+      "image": {{ business.image | json }},
+      {% endif %}
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": {{ business.street_address | json }},
+        "addressLocality": {{ business.city | json }},
+        {% if business.state %}
+        "addressRegion": {{ business.state | json }},
+        {% endif %}
+        "postalCode": {{ business.postal_code | json }},
+        "addressCountry": {{ business.country | json }}
+      },
+      "telephone": {{ business.phone | json }},
+      {% if business.email %}
+      "email": {{ business.email | json }},
+      {% endif %}
+      {% if business.latitude and business.longitude %}
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": {{ business.latitude }},
+        "longitude": {{ business.longitude }}
+      },
+      {% endif %}
+      {% if business.opening_hours %}
+        {% assign hours = business.opening_hours | parse_json %}
+        {% if hours.size > 0 %}
+        "openingHoursSpecification": [
+          {% for day_hours in hours %}
+            {% unless day_hours.closed %}
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": "{{ day_hours.day }}",
+              "opens": "{{ day_hours.opens }}",
+              "closes": "{{ day_hours.closes }}"
+            }{% unless forloop.last %},{% endunless %}
+            {% endunless %}
+          {% endfor %}
+        ],
+        {% endif %}
+      {% endif %}
+      {% if business.price_range %}
+      "priceRange": {{ business.price_range | json }},
+      {% endif %}
+      {% if business.payment_accepted %}
+        {% assign payments = business.payment_accepted | parse_json %}
+        {% if payments.size > 0 %}
+        "paymentAccepted": {{ payments | json }},
+        {% endif %}
+      {% endif %}
+      {% if business.served_areas %}
+        {% assign areas = business.served_areas | parse_json %}
+        {% if areas.size > 0 %}
+        "areaServed": [
+          {% for area in areas %}
+            {{ area | json }}{% unless forloop.last %},{% endunless %}
+          {% endfor %}
+        ],
+        {% endif %}
+      {% endif %}
+      "url": {{ shop.url | json }}
+      {% if business.google_place_id %}
+      ,"sameAs": "https://www.google.com/maps/place/?q=place_id:{{ business.google_place_id }}"
+      {% endif %}
+    }
+    </script>
+  {% endif %}
+{% endif %}

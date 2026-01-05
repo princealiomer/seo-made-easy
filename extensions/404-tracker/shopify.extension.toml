@@ -1,0 +1,5 @@
+type = "theme"
+name = "404 Error Tracker"
+
+[[extensions.snippets]]
+name = "track-404"

@@ -1,0 +1,51 @@
+{% comment %}
+  404 Error Tracker - Logs broken URLs to SEO Made Easy app
+  This script only runs on 404 pages and tracks the URL for redirect management
+{% endcomment %}
+
+{% if template == '404' %}
+<script>
+(function() {
+  'use strict';
+  
+  // Prevent duplicate tracking on same page
+  if (window.__seoMadeEasy404Tracked) {
+    return;
+  }
+  window.__seoMadeEasy404Tracked = true;
+  
+  // Collect 404 data
+  var errorData = {
+    url: window.location.pathname + window.location.search,
+    referrer: document.referrer || '',
+    userAgent: navigator.userAgent || '',
+    shopDomain: '{{ shop.permanent_domain }}'
+  };
+  
+  // Send to SEO Made Easy API
+  fetch('https://seo-made-easy.gadget.app/api/404-tracker', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify(errorData),
+    mode: 'cors',
+    credentials: 'omit'
+  })
+  .then(function(response) {
+    if (!response.ok) {
+      throw new Error('Tracking failed: ' + response.status);
+    }
+    return response.json();
+  })
+  .then(function(data) {
+    console.log('SEO Made Easy: 404 tracked successfully');
+  })
+  .catch(function(error) {
+    // Silently fail - don't disrupt user experience
+    console.warn('SEO Made Easy 404 tracking error:', error);
+  });
+})();
+</script>
+{% endif %}

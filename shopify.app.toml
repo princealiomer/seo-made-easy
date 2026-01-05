@@ -1,0 +1,16 @@
+# Learn more about working with Shopify TOML files with Gadget at https://docs.gadget.dev/guides/plugins/shopify/advanced-topics/shopify-app-toml
+
+client_id = "8b7f8e2756e1858a0e93bdf371294290"
+name = "seo-made-easy"
+application_url = "https://seo-made-easy.gadget.app/api/shopify/install-or-render"
+embedded = true
+
+[auth]
+redirect_urls = [ "https://seo-made-easy.gadget.app/api/connections/auth/shopify/callback" ]
+
+[webhooks]
+api_version = "2025-10"
+
+[[webhooks.subscriptions]]
+compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
+uri = "https://seo-made-easy.gadget.app/api/webhooks/shopify"
