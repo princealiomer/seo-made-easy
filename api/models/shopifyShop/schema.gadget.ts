@@ -18,6 +18,7 @@ export const schema: GadgetModel = {
         searchIndex: false,
       },
       city: { filterIndex: false },
+      collections: true,
       countriesInShippingZones: {
         filterIndex: false,
         searchIndex: false,

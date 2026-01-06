@@ -40,7 +40,7 @@ export default function NewsSitemap() {
         <Page
             title="News Sitemap for Blogs"
             subtitle="Get your blog articles indexed faster in Google News"
-            backAction={{ content: "Dashboard", url: "/seo-dashboard" }}
+            backAction={{ content: "Home", url: "/" }}
         >
             <Layout>
                 {/* Info Banner */}

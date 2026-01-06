@@ -14,13 +14,13 @@ export async function run({
     logger,
     connections,
 }: AnyGlobalActionContext) {
-    const { errorLogId, targetUrl } = params as CreateRedirectParams;
+    const { errorLogId, targetUrl } = params as unknown as CreateRedirectParams;
 
     if (!errorLogId || !targetUrl) {
         throw new Error("errorLogId and targetUrl are required");
     }
 
-    const shopify = connections.shopify.current;
+    const shopify = (connections as any).shopify.current;
     if (!shopify) {
         throw new Error("Shopify connection not found");
     }
@@ -29,13 +29,13 @@ export async function run({
 
     try {
         // Fetch the error log
-        const errorLog = await api.errorLog404.findOne(errorLogId);
+        const errorLog = await (api as any).errorLog404.findOne(errorLogId);
         if (!errorLog) {
             throw new Error(`Error log ${errorLogId} not found`);
         }
 
         // Normalize URLs (remove leading slash for path, keep for target)
-        const path = error Log.requestedUrl.replace(/^\//, "");
+        const path = errorLog.requestedUrl.replace(/^\//, "");
         const normalizedTarget = targetUrl.startsWith("/")
             ? targetUrl
             : `/${targetUrl}`;
@@ -74,7 +74,7 @@ export async function run({
         }
 
         // Update error log status
-        await api.errorLog404.update(errorLogId, {
+        await (api as any).errorLog404.update(errorLogId, {
             status: "redirected",
             redirectTo: normalizedTarget,
         });

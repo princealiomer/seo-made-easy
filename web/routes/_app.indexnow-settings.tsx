@@ -77,7 +77,7 @@ export default function IndexNowSettings() {
         <Page
             title="IndexNow Instant Indexing"
             subtitle="Get your products indexed faster by search engines"
-            backAction={{ content: "Dashboard", url: "/seo-dashboard" }}
+            backAction={{ content: "Home", url: "/" }}
         >
             <Layout>
                 {/* Info Banner */}

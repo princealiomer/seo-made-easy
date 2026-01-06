@@ -7,9 +7,7 @@ export function NavMenu() {
       <Link to="/" rel="home">
         Home
       </Link>
-      <Link to="/seo-dashboard">
-        SEO Dashboard
-      </Link>
+
       <Link to="/404-monitor">
         404 Monitor
       </Link>
@@ -25,8 +23,14 @@ export function NavMenu() {
       <Link to="/local-seo">
         Local SEO
       </Link>
+      <Link to="/allowed-tags">
+        Keyword Manager
+      </Link>
       <Link to="/bulk-meta-titles">
         Bulk Meta Titles
+      </Link>
+      <Link to="/reset-onboarding">
+        Setup Guide
       </Link>
     </AppBridgeNavMenu>
   );

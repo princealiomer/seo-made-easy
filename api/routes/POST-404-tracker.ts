@@ -6,7 +6,7 @@ import type { RouteHandler } from "gadget-server";
  */
 const route: RouteHandler = async ({ api, logger, request, reply }) => {
     try {
-        const body = await request.json();
+        const body = request.body as { url?: string; referrer?: string; userAgent?: string; shopDomain?: string };
         const { url, referrer, userAgent, shopDomain } = body;
 
         if (!url) {
@@ -19,7 +19,7 @@ const route: RouteHandler = async ({ api, logger, request, reply }) => {
         logger.info({ url, referrer }, "404 error tracked");
 
         // Find the shop by domain
-        const shop = await api.shopifyShop.findOne({
+        const shop = await (api as any).shopifyShop.findOne({
             filter: {
                 domain: { equals: shopDomain },
             },
@@ -34,7 +34,7 @@ const route: RouteHandler = async ({ api, logger, request, reply }) => {
         }
 
         // Check if this URL error already exists
-        const existingError = await api.errorLog404.findOne({
+        const existingError = await (api as any).errorLog404.findOne({
             filter: {
                 requestedUrl: { equals: url },
                 shop: { equals: shop.id },
@@ -43,7 +43,7 @@ const route: RouteHandler = async ({ api, logger, request, reply }) => {
 
         if (existingError) {
             // Increment hit count and update last seen
-            await api.errorLog404.update(existingError.id, {
+            await (api as any).errorLog404.update(existingError.id, {
                 hitCount: (existingError.hitCount || 0) + 1,
                 lastSeen: new Date(),
                 referrerUrl: referrer || existingError.referrerUrl,
@@ -56,7 +56,7 @@ const route: RouteHandler = async ({ api, logger, request, reply }) => {
             );
         } else {
             // Create new error log
-            await api.errorLog404.create({
+            await (api as any).errorLog404.create({
                 requestedUrl: url,
                 referrerUrl: referrer,
                 userAgent: userAgent,

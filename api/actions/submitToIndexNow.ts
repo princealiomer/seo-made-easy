@@ -10,7 +10,7 @@ interface SubmitParams {
  * Supports Bing, Yandex, and Seznam
  */
 export async function run({ params, api, logger, connections }: AnyGlobalActionContext) {
-    const { urls, shopId } = params as SubmitParams;
+    const { urls, shopId } = params as unknown as SubmitParams;
 
     if (!urls || urls.length === 0) {
         throw new Error("At least one URL is required");
@@ -24,11 +24,15 @@ export async function run({ params, api, logger, connections }: AnyGlobalActionC
 
     try {
         // Fetch IndexNow settings for this shop
-        const settings = await api.indexNowSettings.findOne({
+        // Fetch IndexNow settings for this shop
+        // Fetch IndexNow settings for this shop
+        const settingsList = await (api as any).indexNowSettings.findMany({
             filter: {
                 shop: { equals: shopId },
             },
+            first: 1,
         });
+        const settings = settingsList[0];
 
         if (!settings) {
             throw new Error("IndexNow settings not found for this shop");
@@ -44,7 +48,7 @@ export async function run({ params, api, logger, connections }: AnyGlobalActionC
         }
 
         // Get shop domain
-        const shop = await api.shopifyShop.findOne(shopId);
+        const shop = await (api as any).shopifyShop.findOne(shopId);
         if (!shop) {
             throw new Error("Shop not found");
         }
@@ -89,7 +93,7 @@ export async function run({ params, api, logger, connections }: AnyGlobalActionC
 
         // Log each submission
         for (const url of urls) {
-            await api.indexNowSubmission.create({
+            await (api as any).indexNowSubmission.create({
                 url,
                 submittedAt: new Date(),
                 status: success ? "success" : "failed",
@@ -115,7 +119,7 @@ export async function run({ params, api, logger, connections }: AnyGlobalActionC
         // Log failed submissions
         for (const url of urls) {
             try {
-                await api.indexNowSubmission.create({
+                await (api as any).indexNowSubmission.create({
                     url,
                     submittedAt: new Date(),
                     status: "failed",

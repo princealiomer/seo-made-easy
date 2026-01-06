@@ -9,8 +9,8 @@ const route: RouteHandler = async ({ api, logger, request, reply }) => {
     try {
         // Get shop domain from Shopify headers (App Proxy adds these)
         const shopDomain =
-            request.headers["x-shopify-shop-domain"] ||
-            request.query.shop;
+            (request.headers["x-shopify-shop-domain"] as string | undefined) ||
+            (request.query as { shop?: string }).shop;
 
         if (!shopDomain) {
             logger.warn("No shop domain provided for IndexNow key file");
@@ -19,8 +19,9 @@ const route: RouteHandler = async ({ api, logger, request, reply }) => {
 
         logger.info({ shopDomain }, "Serving IndexNow key file");
 
+
         // Find shop
-        const shop = await api.shopifyShop.findOne({
+        const shop = await (api as any).shopifyShop.findOne({
             filter: {
                 domain: { equals: shopDomain },
             },
@@ -32,7 +33,7 @@ const route: RouteHandler = async ({ api, logger, request, reply }) => {
         }
 
         // Fetch IndexNow settings
-        const settings = await api.indexNowSettings.findOne({
+        const settings = await (api as any).indexNowSettings.findOne({
             filter: {
                 shop: { equals: shop.id },
             },

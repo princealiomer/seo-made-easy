@@ -10,7 +10,7 @@ interface SuggestParams {
  * Uses similarity matching on products, collections, and pages
  */
 export async function run({ params, api, logger }: AnyGlobalActionContext) {
-    const { brokenUrl, shopId } = params as SuggestParams;
+    const { brokenUrl, shopId } = params as unknown as SuggestParams;
 
     if (!brokenUrl) {
         throw new Error("brokenUrl parameter is required");
@@ -26,7 +26,7 @@ export async function run({ params, api, logger }: AnyGlobalActionContext) {
         logger.info({ keywords }, "Extracted keywords from URL");
 
         // Search products
-        const products = await api.shopifyProduct.findMany({
+        const products = await (api as any).shopifyProduct.findMany({
             filter: {
                 shop: { equals: shopId },
             },
@@ -70,7 +70,7 @@ export async function run({ params, api, logger }: AnyGlobalActionContext) {
         }
 
         // Search collections
-        const collections = await api.shopifyCollection.findMany({
+        const collections = await (api as any).shopifyCollection.findMany({
             filter: {
                 shop: { equals: shopId },
             },

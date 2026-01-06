@@ -49,7 +49,7 @@ export default function BulkMetaTitles() {
             title: true,
             productsCount: true,
         },
-        first: 50,
+        first: 250,
     });
 
     // @ts-ignore
@@ -59,7 +59,7 @@ export default function BulkMetaTitles() {
             title: true,
             productsCount: true,
         },
-        first: 50,
+        first: 250,
     });
 
     const collections = [
@@ -164,7 +164,7 @@ export default function BulkMetaTitles() {
         <Page
             title="Bulk Meta Title Updates"
             subtitle="Set meta titles for all products in a collection using templates"
-            backAction={{ content: "Dashboard", url: "/seo-dashboard" }}
+            backAction={{ content: "Home", url: "/" }}
         >
             <Layout>
                 <Layout.Section>

@@ -4,6 +4,7 @@ import {
     Badge,
     Banner,
     BlockStack,
+    Box,
     Button,
     Card,
     DataTable,
@@ -24,7 +25,7 @@ import { api } from "../api";
 
 export default function ImageSEO() {
     const [altTemplate, setAltTemplate] = useState(
-        "{product.title} - {color} | {shop.name}"
+        "#product_name# - #shop_name#"
     );
     const [imagePosition, setImagePosition] = useState("all");
     const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
@@ -40,25 +41,46 @@ export default function ImageSEO() {
     );
 
     // Fetch products
-    const [{ data: products }] = useFindMany(api.shopifyProduct, {
+    const [{ data: products, fetching }] = useFindMany(api.shopifyProduct, {
         select: {
             id: true,
             title: true,
         },
-        first: 100,
+        first: 250,
     });
+
+    // Initialize options when products load
+    const [initialized, setInitialized] = useState(false);
+    if (products && !initialized && options.length === 0) {
+       setOptions(products.map((product) => ({
+            value: product.id,
+            label: product.title || "Untitled Product",
+       })));
+       setInitialized(true);
+    }
 
     // Filter products based on input
     const updateText = useCallback(
         (value: string) => {
             setInputValue(value);
 
-            if (!products || value === "") {
+            if (!products) {
                 setOptions([]);
                 return;
             }
 
-            const filterRegex = new RegExp(value, "i");
+            if (value === "") {
+                setOptions(
+                    products.map((product) => ({
+                        value: product.id,
+                        label: product.title || "Untitled Product",
+                    }))
+                );
+                return;
+            }
+
+            const escapedValue = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const filterRegex = new RegExp(escapedValue, "i");
             const resultOptions = products
                 .filter((product) => product.title?.match(filterRegex))
                 .map((product) => ({
@@ -74,13 +96,7 @@ export default function ImageSEO() {
     const updateSelection = useCallback(
         (selected: string[]) => {
             setSelectedProducts(selected);
-            if (selected.length > 0) {
-                const lastSelected = selected[selected.length - 1];
-                const product = products?.find((p) => p.id === lastSelected);
-                setInputValue(product?.title || "");
-            } else {
-                setInputValue("");
-            }
+            setInputValue("");
             setOptions([]);
         },
         [products]
@@ -150,7 +166,7 @@ export default function ImageSEO() {
         <Page
             title="Image SEO Automation"
             subtitle="Bulk-update image alt text using templates with dynamic variables"
-            backAction={{ content: "Dashboard", url: "/seo-dashboard" }}
+            backAction={{ content: "Home", url: "/" }}
         >
             <Layout>
                 {/* Info Banner */}
@@ -173,46 +189,45 @@ export default function ImageSEO() {
                             </Text>
 
                             <TextField
-                                label="Alt Text Template"
+                                label="Image ALT text template"
                                 value={altTemplate}
                                 onChange={setAltTemplate}
                                 autoComplete="off"
-                                helpText="Use variables to create dynamic alt text for each image"
-                                maxLength={125}
-                                showCharacterCount
                             />
-
-                            <BlockStack gap="200">
-                                <Text variant="headingSm" as="h3">
-                                    Available Variables:
-                                </Text>
-                                <InlineStack gap="200" wrap>
-                                    <Badge tone="info">{`{product.title}`}</Badge>
-                                    <Badge tone="info">{`{product.type}`}</Badge>
-                                    <Badge tone="info">{`{color}`}</Badge>
-                                    <Badge tone="info">{`{variant}`}</Badge>
-                                    <Badge tone="info">{`{position}`}</Badge>
-                                    <Badge tone="info">{`{shop.name}`}</Badge>
-                                    <Badge tone="info">{`{vendor}`}</Badge>
-                                </InlineStack>
-                            </BlockStack>
-
-                            <Banner tone="success">
-                                <p>
-                                    <strong>Preview:</strong>
-                                    <br />
-                                    <em>
-                                        {altTemplate
-                                            .replace("{product.title}", "Running Shoes")
-                                            .replace("{product.type}", "Shoes")
-                                            .replace("{color}", "Blue")
-                                            .replace("{variant}", "Large / Blue")
-                                            .replace("{position}", "1")
-                                            .replace("{shop.name}", "Your Store")
-                                            .replace("{vendor}", "Nike")}
-                                    </em>
-                                </p>
-                            </Banner>
+                            <Box
+                                padding="400"
+                                background="bg-surface-secondary"
+                                borderRadius="200"
+                            >
+                                <BlockStack gap="200">
+                                    <Text variant="bodyMd" as="p" tone="subdued">
+                                        Template variables:
+                                    </Text>
+                                    <InlineStack gap="200" wrap>
+                                        {[
+                                            "#product_name#",
+                                            "#product_type#",
+                                            "#product_vendor#",
+                                            "#shop_name#",
+                                            "#variant_sku#",
+                                            "#variant_barcode#",
+                                            "#option1#",
+                                            "#option2#",
+                                            "#option3#",
+                                            "#original_value#",
+                                        ].map((variable) => (
+                                            <div
+                                                key={variable}
+                                                onClick={() => setAltTemplate((prev) => `${prev} ${variable}`)}
+                                                style={{ cursor: "pointer" }}
+                                            >
+                                                <Tag>{variable}</Tag>
+                                            </div>
+                                        ))}
+                                        <Tag>Need more ? Contact support</Tag>
+                                    </InlineStack>
+                                </BlockStack>
+                            </Box>
                         </BlockStack>
                     </Card>
                 </Layout.Section>
@@ -231,6 +246,7 @@ export default function ImageSEO() {
                                 onSelect={updateSelection}
                                 textField={textField}
                                 allowMultiple
+                                loading={fetching}
                             />
 
                             {selectedProducts.length > 0 && (

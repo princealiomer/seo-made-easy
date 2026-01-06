@@ -100,7 +100,7 @@ export default function LocalSEO() {
         <Page
             title="Local SEO & Knowledge Graph"
             subtitle="Help local customers find your store in Google Maps and local search"
-            backAction={{ content: "Dashboard", url: "/seo-dashboard" }}
+            backAction={{ content: "Home", url: "/" }}
         >
             <Layout>
                 {/* Info Banner */}

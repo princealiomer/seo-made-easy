@@ -18,7 +18,7 @@ export async function run({
     connections,
 }: AnyGlobalActionContext) {
     const { productIds, altTemplate, titleTemplate, imagePosition } =
-        params as UpdateParams;
+        params as unknown as UpdateParams;
 
     if (!productIds || productIds.length === 0) {
         throw new Error("At least one product ID is required");
@@ -28,7 +28,7 @@ export async function run({
         throw new Error("Alt text template is required");
     }
 
-    const shopify = connections.shopify.current;
+    const shopify = (connections as any).shopify.current;
     if (!shopify) {
         throw new Error("Shopify connection not found");
     }
@@ -49,7 +49,7 @@ export async function run({
 
     for (const productId of productIds) {
         try {
-            // Fetch product details with images and variants
+            // Fetch product details with images and variants (including SKU and Barcode)
             const productQuery = `
         query getProduct($id: ID!) {
           product(id: $id) {
@@ -71,6 +71,8 @@ export async function run({
                 node {
                   id
                   title
+                  sku
+                  barcode
                   selectedOptions {
                     name
                     value
@@ -117,35 +119,42 @@ export async function run({
                 const variantsArray = product.variants.edges.map((e: any) => e.node);
                 const linkedVariant = variantsArray.find(
                     (v: any) => v.image?.id === image.id
-                );
+                ) || variantsArray[0]; // Fallback to first variant if no image link
 
-                let color = "";
-                let variantTitle = "";
+                let sku = "";
+                let barcode = "";
+                let option1 = "";
+                let option2 = "";
+                let option3 = "";
 
                 if (linkedVariant) {
-                    variantTitle = linkedVariant.title;
+                    sku = linkedVariant.sku || "";
+                    barcode = linkedVariant.barcode || "";
 
-                    const colorOption = linkedVariant.selectedOptions.find(
-                        (opt: any) =>
-                            opt.name.toLowerCase() === "color" ||
-                            opt.name.toLowerCase() === "colour"
-                    );
-
-                    if (colorOption) {
-                        color = colorOption.value;
-                    }
+                    // Map options
+                    if (linkedVariant.selectedOptions.length > 0) option1 = linkedVariant.selectedOptions[0]?.value || "";
+                    if (linkedVariant.selectedOptions.length > 1) option2 = linkedVariant.selectedOptions[1]?.value || "";
+                    if (linkedVariant.selectedOptions.length > 2) option3 = linkedVariant.selectedOptions[2]?.value || "";
                 }
 
                 // Build variables for template
                 const variables: Record<string, string> = {
-                    "product.title": product.title || "",
-                    "product.type": product.productType || "",
-                    color: color,
-                    variant: variantTitle,
-                    position: String(i + 1),
-                    "shop.name": shopName || "",
-                    vendor: product.vendor || "",
+                    "#product_name#": product.title || "",
+                    "#product_type#": product.productType || "",
+                    "#product_vendor#": product.vendor || "",
+                    "#shop_name#": shopName || "",
+                    "#variant_sku#": sku,
+                    "#variant_barcode#": barcode,
+                    "#option1#": option1,
+                    "#option2#": option2,
+                    "#option3#": option3,
+                    "#original_value#": image.altText || "",
                 };
+
+                // Also support legacy {variable} syntax for backward compatibility if needed, 
+                // but map them to the same values where possible
+                variables["{product.title}"] = variables["#product_name#"];
+                variables["{shop.name}"] = variables["#shop_name#"];
 
                 // Process template
                 const altText = processTemplate(altTemplate, variables);
@@ -221,7 +230,9 @@ function processTemplate(
     let result = template;
 
     for (const [key, value] of Object.entries(variables)) {
-        const regex = new RegExp(`\\{${key}\\}`, "g");
+        // Escape special regex chars if any, though our keys are simple
+        const escapedKey = key.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+        const regex = new RegExp(escapedKey, "g");
         result = result.replace(regex, value || "");
     }
 

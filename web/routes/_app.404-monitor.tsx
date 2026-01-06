@@ -31,7 +31,7 @@ export default function NotFoundMonitor() {
     const [creating, setCreating] = useState(false);
 
     // Fetch 404 errors
-    const [{ data: errors, fetching }] = useFindMany(api.errorLog404, {
+    const [{ data: errors, fetching }, refresh] = useFindMany(api.errorLog404, {
         filter: statusFilter === "all" ? {} : { status: { equals: statusFilter } },
         sort: { hitCount: "Descending" },
         select: {
@@ -44,7 +44,7 @@ export default function NotFoundMonitor() {
             status: true,
             redirectTo: true,
         },
-        first: 100,
+        first: 250,
     });
 
     // Get stats
@@ -97,7 +97,7 @@ export default function NotFoundMonitor() {
 
             // Close modal and reload to refresh data
             setShowRedirectModal(false);
-            window.location.reload();
+            refresh();
         } catch (err: any) {
             console.error("Failed to create redirect:", err);
             alert(`Error: ${err.message || "Failed to create redirect"}`);
@@ -158,7 +158,7 @@ export default function NotFoundMonitor() {
         <Page
             title="404 Monitor & Smart Redirects"
             subtitle="Track broken URLs and create SEO-friendly 301 redirects"
-            backAction={{ content: "Dashboard", url: "/seo-dashboard" }}
+            backAction={{ content: "Home", url: "/" }}
         >
             <Layout>
                 {/* Stats Cards */}

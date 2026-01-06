@@ -1,0 +1,3 @@
+filter ($session: Session) on ErrorLog404 [
+  where shopId == $session.shopId
+]

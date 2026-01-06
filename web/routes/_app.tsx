@@ -1,22 +1,20 @@
-import { useState, useEffect } from "react";
-import type { HeadersFunction, LoaderFunctionArgs } from "react-router";
-import { Link, Outlet, useLoaderData, useLocation, useRouteError, isRouteErrorResponse } from "react-router";
-import { Provider as GadgetProvider, useGadget } from "@gadgetinc/react-shopify-app-bridge";
+import { useEffect } from "react";
+import type { HeadersFunction } from "react-router";
+import { Outlet, useRouteError, isRouteErrorResponse } from "react-router";
+import { useGadget } from "@gadgetinc/react-shopify-app-bridge";
 import { Page, Layout, Banner, Text, BlockStack } from "@shopify/polaris";
 import { NavMenu } from "../components/NavMenu";
-import { FullPageSpinner } from "../components/FullPageSpinner";
 
 export default function () {
-  const [isHydrated, setIsHydrated] = useState(false);
   const { isAuthenticated, loading } = useGadget();
 
+  // Debug logging for authentication state
   useEffect(() => {
-    setIsHydrated(true);
-  }, []);
-
-  if (loading || !isHydrated) {
-    return <FullPageSpinner />;
-  }
+    console.log("Authentication state:", {
+      isAuthenticated,
+      loading,
+    });
+  }, [isAuthenticated, loading]);
 
   return (
     <>
@@ -58,10 +56,4 @@ export const headers: HeadersFunction = (args) => {
   };
 };
 
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const url = new URL(request.url);
-  if (url.searchParams.get("shop")) {
-    return null;
-  }
-  return null;
-};
+

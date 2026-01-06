@@ -11,11 +11,48 @@ export const permissions: GadgetPermissions = {
   roles: {
     "shopify-app-users": {
       storageKey: "Role-Shopify-App",
+      default: {
+        read: true,
+        action: true,
+      },
       models: {
+        allowedTag: {
+          read: true,
+          actions: {
+            create: true,
+            delete: true,
+            update: true,
+          },
+        },
+        errorLog404: {
+          read: {
+            filter: "accessControl/filters/shopify/errorLog404.gelly",
+          },
+        },
+        indexNowSettings: {
+          read: true,
+        },
+        indexNowSubmission: {
+          read: true,
+        },
+        localBusinessSettings: {
+          read: true,
+        },
         seoOptimization: {
           read: {
             filter:
               "accessControl/filters/shopify/seoOptimization.gelly",
+          },
+          actions: {
+            create: true,
+            delete: true,
+            update: true,
+          },
+        },
+        shopifyCollection: {
+          read: {
+            filter:
+              "accessControl/filters/shopify/shopifyCollection.gelly",
           },
           actions: {
             create: true,
@@ -37,11 +74,21 @@ export const permissions: GadgetPermissions = {
           read: {
             filter: "accessControl/filters/shopify/shopifyPage.gelly",
           },
+          actions: {
+            create: true,
+            delete: true,
+            update: true,
+          },
         },
         shopifyProduct: {
           read: {
             filter:
               "accessControl/filters/shopify/shopifyProduct.gelly",
+          },
+          actions: {
+            create: true,
+            delete: true,
+            update: true,
           },
         },
         shopifyShop: {
@@ -71,10 +118,21 @@ export const permissions: GadgetPermissions = {
             filter:
               "accessControl/filters/shopify/shopifyTheme.gelly",
           },
+          actions: {
+            create: true,
+            update: true,
+          },
         },
       },
       actions: {
+        bulkUpdateCollectionMetaTitles: true,
+        bulkUpdateImageAltText: true,
+        createRedirect: true,
+        fetchProductsWithMissingAltText: true,
+        generateIndexNowKey: true,
         scheduledShopifySync: true,
+        submitToIndexNow: true,
+        suggestRedirectTargets: true,
       },
     },
     unauthenticated: {
