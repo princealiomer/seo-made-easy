@@ -196,6 +196,8 @@ export function OnboardingFlow() {
         []
     );
 
+    const currentStep = STEPS[currentStepIndex];
+
     const handleVariableClick = (variable: string) => {
         if (currentStep.type === "alt_text_template") {
             setAltTextTemplate((prev) => `${prev} ${variable}`);
@@ -219,280 +221,283 @@ export function OnboardingFlow() {
             .replace(/#original_value#/g, "Running shoes"); // Generic value for preview
     };
 
-    if (isComplete) {
-        return (
-            <Box paddingBlockEnd="400">
-                <Card>
-                    <Box padding="600">
-                        <BlockStack gap="500" align="center">
-                            {/* Success Icon */}
-                            <div
-                                style={{
-                                    background: "var(--p-color-bg-surface-success)",
-                                    borderRadius: "50%",
-                                    padding: "16px",
-                                    display: "inline-flex",
-                                }}
-                            >
-                                <Icon source={CheckIcon as any} tone="success" />
-                            </div>
+    // Render logic
+    const renderContent = () => {
+        if (!isVisible) return null;
 
-                            <BlockStack gap="200" align="center">
-                                <Text variant="headingLg" as="h2" alignment="center">
-                                    You're all set!
-                                </Text>
-                                <Text variant="bodyMd" as="p" tone="subdued" alignment="center">
-                                    Your store is now being optimized. We’ve enabled image compression,
-                                    set your SEO templates, and started monitoring for 404 errors.
-                                </Text>
-                            </BlockStack>
+        if (isComplete) {
+            return (
+                <Box paddingBlockEnd="400">
+                    <Card>
+                        <Box padding="600">
+                            <BlockStack gap="500" align="center">
+                                {/* Success Icon */}
+                                <div
+                                    style={{
+                                        background: "var(--p-color-bg-surface-success)",
+                                        borderRadius: "50%",
+                                        padding: "16px",
+                                        display: "inline-flex",
+                                    }}
+                                >
+                                    <Icon source={CheckIcon as any} tone="success" />
+                                </div>
 
-                            {/* Summary List */}
-                            <Box
-                                background="bg-surface-secondary"
-                                padding="400"
-                                borderRadius="200"
-                                width="100%"
-                            >
-                                <BlockStack gap="300">
-                                    <InlineStack align="space-between">
-                                        <Text variant="bodySm" as="span" tone="subdued">
-                                            Alt Text Optimization
-                                        </Text>
-                                        <Text variant="bodySm" as="span" fontWeight="semibold">
-                                            Active
-                                        </Text>
-                                    </InlineStack>
-                                    <InlineStack align="space-between">
-                                        <Text variant="bodySm" as="span" tone="subdued">
-                                            Image Compression
-                                        </Text>
-                                        <Text variant="bodySm" as="span" fontWeight="semibold">
-                                            {imageSize}px
-                                        </Text>
-                                    </InlineStack>
-                                    <InlineStack align="space-between">
-                                        <Text variant="bodySm" as="span" tone="subdued">
-                                            404 Monitoring
-                                        </Text>
-                                        <Text variant="bodySm" as="span" fontWeight="semibold">
-                                            Active
-                                        </Text>
-                                    </InlineStack>
+                                <BlockStack gap="200" align="center">
+                                    <Text variant="headingLg" as="h2" alignment="center">
+                                        You're all set!
+                                    </Text>
+                                    <Text variant="bodyMd" as="p" tone="subdued" alignment="center">
+                                        Your store is now being optimized. We’ve enabled image compression,
+                                        set your SEO templates, and started monitoring for 404 errors.
+                                    </Text>
                                 </BlockStack>
-                            </Box>
 
-                            {/* What's Next */}
-                            <Text variant="bodyXs" as="p" tone="subdued" alignment="center">
-                                ℹ️ We are processing your images in the background. You don't need to keep this page open.
-                            </Text>
-
-                            <Box paddingBlockStart="200">
-                                <InlineStack gap="300">
-                                    <Button variant="primary" onClick={handleDismiss} size="large">
-                                        Go to Dashboard
-                                    </Button>
-                                    <Button
-                                        onClick={() => window.open("https://help.seo-made-easy.com")}
-                                        variant="tertiary"
-                                    >
-                                        View Documentation
-                                    </Button>
-                                </InlineStack>
-                            </Box>
-                        </BlockStack>
-                    </Box>
-                </Card>
-            </Box>
-        );
-    }
-
-    if (!isVisible) return null;
-
-    const currentStep = STEPS[currentStepIndex];
-
-    return (
-        <div style={{ height: '500px' }}>
-            <Modal
-                open={isVisible}
-                onClose={() => {}} // User cannot dismiss by clicking outside
-                title={currentStep.title}
-                size="large"
-                limitHeight={false}
-            >
-                <Modal.Section>
-                    <Box paddingBlockStart="1000" paddingBlockEnd="1000">
-                        <BlockStack align="center" inlineAlign="center">
-                            <Box
-                                width="100%"
-                                maxWidth="600px"
-                                padding="400"
-                            >
-                                <BlockStack gap="600">
-                                    {/* Progress Indicator */}
-                                    <BlockStack gap="200">
+                                {/* Summary List */}
+                                <Box
+                                    background="bg-surface-secondary"
+                                    padding="400"
+                                    borderRadius="200"
+                                    width="100%"
+                                >
+                                    <BlockStack gap="300">
                                         <InlineStack align="space-between">
-                                            <Text variant="bodySm" tone="subdued" as="span">
-                                                Step {currentStepIndex + 1} of {STEPS.length}
+                                            <Text variant="bodySm" as="span" tone="subdued">
+                                                Alt Text Optimization
                                             </Text>
-                                            <Text variant="bodySm" tone="subdued" as="span">
-                                                {Math.round(
-                                                    ((currentStepIndex + 1) / STEPS.length) * 100
-                                                )}
-                                                % Completed
+                                            <Text variant="bodySm" as="span" fontWeight="semibold">
+                                                Active
                                             </Text>
                                         </InlineStack>
-                                        <ProgressBar
-                                            progress={
-                                                ((currentStepIndex + 1) / STEPS.length) * 100
-                                            }
-                                            size="small"
-                                            tone="primary"
-                                        />
-                                    </BlockStack>
-
-                                    {/* Warnings */}
-                                    {currentStep.warning && (
-                                        <Banner tone="warning">
-                                            <p>{currentStep.warning}</p>
-                                        </Banner>
-                                    )}
-
-                                    {/* Content based on Step Type */}
-                                    {currentStep.type === "image_resizing" ? (
-                                        <BlockStack gap="400">
-                                            <Text variant="bodyLg" as="p">
-                                                Automatically resize large images to improve page load
-                                                speed. Loading speed is a key ranking factor for
-                                                Google.
+                                        <InlineStack align="space-between">
+                                            <Text variant="bodySm" as="span" tone="subdued">
+                                                Image Compression
                                             </Text>
-                                            <Select
-                                                label="Maximum Image Size (px)"
-                                                options={[
-                                                    { label: "Do not resize", value: "0" },
-                                                    { label: "2048px (Recommended)", value: "2048" },
-                                                    { label: "1920px (Full HD)", value: "1920" },
-                                                    { label: "1600px", value: "1600" },
-                                                    { label: "1200px", value: "1200" },
-                                                    { label: "1024px", value: "1024" },
-                                                    { label: "800px", value: "800" },
-                                                ]}
-                                                onChange={setImageSize}
-                                                value={imageSize}
-                                                helpText="Images larger than this will be downscaled. Smaller images won't be touched."
+                                            <Text variant="bodySm" as="span" fontWeight="semibold">
+                                                {imageSize}px
+                                            </Text>
+                                        </InlineStack>
+                                        <InlineStack align="space-between">
+                                            <Text variant="bodySm" as="span" tone="subdued">
+                                                404 Monitoring
+                                            </Text>
+                                            <Text variant="bodySm" as="span" fontWeight="semibold">
+                                                Active
+                                            </Text>
+                                        </InlineStack>
+                                    </BlockStack>
+                                </Box>
+
+                                {/* What's Next */}
+                                <Text variant="bodyXs" as="p" tone="subdued" alignment="center">
+                                    ℹ️ We are processing your images in the background. You don't need to keep this page open.
+                                </Text>
+
+                                <Box paddingBlockStart="200">
+                                    <InlineStack gap="300">
+                                        <Button variant="primary" onClick={handleDismiss} size="large">
+                                            Go to Dashboard
+                                        </Button>
+                                        <Button
+                                            onClick={() => window.open("https://help.seo-made-easy.com")}
+                                            variant="tertiary"
+                                        >
+                                            View Documentation
+                                        </Button>
+                                    </InlineStack>
+                                </Box>
+                            </BlockStack>
+                        </Box>
+                    </Card>
+                </Box>
+            );
+        }
+
+        return (
+            <div style={{ height: '500px' }}>
+                <Modal
+                    open={isVisible}
+                    onClose={() => {}} // User cannot dismiss by clicking outside
+                    title={currentStep.title}
+                    size="large"
+                    limitHeight={false}
+                >
+                    <Modal.Section>
+                        <Box paddingBlockStart="1000" paddingBlockEnd="1000">
+                            <BlockStack align="center" inlineAlign="center">
+                                <Box
+                                    width="100%"
+                                    maxWidth="600px"
+                                    padding="400"
+                                >
+                                    <BlockStack gap="600">
+                                        {/* Progress Indicator */}
+                                        <BlockStack gap="200">
+                                            <InlineStack align="space-between">
+                                                <Text variant="bodySm" tone="subdued" as="span">
+                                                    Step {currentStepIndex + 1} of {STEPS.length}
+                                                </Text>
+                                                <Text variant="bodySm" tone="subdued" as="span">
+                                                    {Math.round(
+                                                        ((currentStepIndex + 1) / STEPS.length) * 100
+                                                    )}
+                                                    % Completed
+                                                </Text>
+                                            </InlineStack>
+                                            <ProgressBar
+                                                progress={
+                                                    ((currentStepIndex + 1) / STEPS.length) * 100
+                                                }
+                                                size="small"
+                                                tone="primary"
                                             />
                                         </BlockStack>
-                                    ) : currentStep.type === "filename_template" ||
-                                      currentStep.type === "alt_text_template" ? (
-                                        <BlockStack gap="400">
-                                            {currentStep.description && (
+
+                                        {/* Warnings */}
+                                        {currentStep.warning && (
+                                            <Banner tone="warning">
+                                                <p>{currentStep.warning}</p>
+                                            </Banner>
+                                        )}
+
+                                        {/* Content based on Step Type */}
+                                        {currentStep.type === "image_resizing" ? (
+                                            <BlockStack gap="400">
+                                                <Text variant="bodyLg" as="p">
+                                                    Automatically resize large images to improve page load
+                                                    speed. Loading speed is a key ranking factor for
+                                                    Google.
+                                                </Text>
+                                                <Select
+                                                    label="Maximum Image Size (px)"
+                                                    options={[
+                                                        { label: "Do not resize", value: "0" },
+                                                        { label: "2048px (Recommended)", value: "2048" },
+                                                        { label: "1920px (Full HD)", value: "1920" },
+                                                        { label: "1600px", value: "1600" },
+                                                        { label: "1200px", value: "1200" },
+                                                        { label: "1024px", value: "1024" },
+                                                        { label: "800px", value: "800" },
+                                                    ]}
+                                                    onChange={setImageSize}
+                                                    value={imageSize}
+                                                    helpText="Images larger than this will be downscaled. Smaller images won't be touched."
+                                                />
+                                            </BlockStack>
+                                        ) : currentStep.type === "filename_template" ||
+                                          currentStep.type === "alt_text_template" ? (
+                                            <BlockStack gap="400">
+                                                {currentStep.description && (
+                                                    <Text variant="bodyLg" as="p">
+                                                        {currentStep.description}
+                                                    </Text>
+                                                )}
+                                                <TextField
+                                                    label="Template Pattern"
+                                                    value={
+                                                        currentStep.type === "alt_text_template"
+                                                            ? altTextTemplate
+                                                            : filenameTemplate
+                                                    }
+                                                    onChange={(val) =>
+                                                        currentStep.type === "alt_text_template"
+                                                            ? setAltTextTemplate(val)
+                                                            : setFilenameTemplate(val)
+                                                    }
+                                                    autoComplete="off"
+                                                    helpText="Click variables below to insert them."
+                                                />
+                                                <InlineStack gap="200" wrap>
+                                                    {TEMPLATE_VARIABLES.map((v) => (
+                                                        <Button
+                                                            key={v}
+                                                            size="slim"
+                                                            onClick={() => handleVariableClick(v)}
+                                                        >
+                                                            {v}
+                                                        </Button>
+                                                    ))}
+                                                </InlineStack>
+                                                <Box
+                                                    background="bg-surface-secondary"
+                                                    padding="400"
+                                                    borderRadius="200"
+                                                >
+                                                    <BlockStack gap="200">
+                                                        <Text as="h3" variant="headingSm">
+                                                            Live Preview
+                                                        </Text>
+                                                        <Text as="p" tone="subdued">
+                                                            {calculatePreview(
+                                                                currentStep.type === "alt_text_template"
+                                                                    ? altTextTemplate
+                                                                    : filenameTemplate
+                                                            )}
+                                                        </Text>
+                                                    </BlockStack>
+                                                </Box>
+                                            </BlockStack>
+                                        ) : (
+                                            <BlockStack gap="400">
                                                 <Text variant="bodyLg" as="p">
                                                     {currentStep.description}
                                                 </Text>
-                                            )}
-                                            <TextField
-                                                label="Template Pattern"
-                                                value={
-                                                    currentStep.type === "alt_text_template"
-                                                        ? altTextTemplate
-                                                        : filenameTemplate
-                                                }
-                                                onChange={(val) =>
-                                                    currentStep.type === "alt_text_template"
-                                                        ? setAltTextTemplate(val)
-                                                        : setFilenameTemplate(val)
-                                                }
-                                                autoComplete="off"
-                                                helpText="Click variables below to insert them."
-                                            />
-                                            <InlineStack gap="200" wrap>
-                                                {TEMPLATE_VARIABLES.map((v) => (
-                                                    <Button
-                                                        key={v}
-                                                        size="slim"
-                                                        onClick={() => handleVariableClick(v)}
-                                                    >
-                                                        {v}
-                                                    </Button>
-                                                ))}
-                                            </InlineStack>
-                                            <Box
-                                                background="bg-surface-secondary"
-                                                padding="400"
-                                                borderRadius="200"
-                                            >
-                                                <BlockStack gap="200">
-                                                    <Text as="h3" variant="headingSm">
-                                                        Live Preview
-                                                    </Text>
-                                                    <Text as="p" tone="subdued">
-                                                        {calculatePreview(
-                                                            currentStep.type === "alt_text_template"
-                                                                ? altTextTemplate
-                                                                : filenameTemplate
-                                                        )}
-                                                    </Text>
-                                                </BlockStack>
-                                            </Box>
-                                        </BlockStack>
-                                    ) : (
-                                        <BlockStack gap="400">
-                                            <Text variant="bodyLg" as="p">
-                                                {currentStep.description}
-                                            </Text>
-                                            {currentStep.benefits && (
-                                                <Box paddingBlockStart="200">
-                                                    <BlockStack gap="300">
-                                                        {currentStep.benefits.map((benefit, index) => (
-                                                            <InlineStack
-                                                                key={index}
-                                                                gap="300"
-                                                                align="start"
-                                                                blockAlign="start"
-                                                            >
-                                                                <div style={{ marginTop: "2px" }}>
-                                                                    <Icon source={CheckIcon as any} tone="success" />
-                                                                </div>
-                                                                <BlockStack gap="100">
-                                                                    <Text variant="bodyMd" as="span" fontWeight="bold">
-                                                                        {benefit.title}
-                                                                    </Text>
-                                                                    <Text variant="bodyMd" as="span" tone="subdued">
-                                                                        {benefit.description}
-                                                                    </Text>
-                                                                </BlockStack>
-                                                            </InlineStack>
-                                                        ))}
-                                                    </BlockStack>
-                                                </Box>
-                                            )}
-                                        </BlockStack>
-                                    )}
+                                                {currentStep.benefits && (
+                                                    <Box paddingBlockStart="200">
+                                                        <BlockStack gap="300">
+                                                            {currentStep.benefits.map((benefit, index) => (
+                                                                <InlineStack
+                                                                    key={index}
+                                                                    gap="300"
+                                                                    align="start"
+                                                                    blockAlign="start"
+                                                                >
+                                                                    <div style={{ marginTop: "2px" }}>
+                                                                        <Icon source={CheckIcon as any} tone="success" />
+                                                                    </div>
+                                                                    <BlockStack gap="100">
+                                                                        <Text variant="bodyMd" as="span" fontWeight="bold">
+                                                                            {benefit.title}
+                                                                        </Text>
+                                                                        <Text variant="bodyMd" as="span" tone="subdued">
+                                                                            {benefit.description}
+                                                                        </Text>
+                                                                    </BlockStack>
+                                                                </InlineStack>
+                                                            ))}
+                                                        </BlockStack>
+                                                    </Box>
+                                                )}
+                                            </BlockStack>
+                                        )}
 
-                                    {/* Actions */}
-                                    <Box paddingBlockStart="600">
-                                        <InlineStack align="end" gap="300">
-                                            {currentStepIndex > 0 && (
-                                                <Button onClick={handleBack} variant="plain">
-                                                    Back
+                                        {/* Actions */}
+                                        <Box paddingBlockStart="600">
+                                            <InlineStack align="end" gap="300">
+                                                {currentStepIndex > 0 && (
+                                                    <Button onClick={handleBack} variant="plain">
+                                                        Back
+                                                    </Button>
+                                                )}
+                                                {currentStep.skipLabel && (
+                                                    <Button onClick={handleNext} variant="tertiary">
+                                                        {currentStep.skipLabel}
+                                                    </Button>
+                                                )}
+                                                <Button variant="primary" onClick={handleNext} size="large">
+                                                    {currentStep.ctaLabel}
                                                 </Button>
-                                            )}
-                                            {currentStep.skipLabel && (
-                                                <Button onClick={handleNext} variant="tertiary">
-                                                    {currentStep.skipLabel}
-                                                </Button>
-                                            )}
-                                            <Button variant="primary" onClick={handleNext} size="large">
-                                                {currentStep.ctaLabel}
-                                            </Button>
-                                        </InlineStack>
-                                    </Box>
-                                </BlockStack>
-                            </Box>
-                        </BlockStack>
-                    </Box>
-                </Modal.Section>
-            </Modal>
-        </div>
-    );
+                                            </InlineStack>
+                                        </Box>
+                                    </BlockStack>
+                                </Box>
+                            </BlockStack>
+                        </Box>
+                    </Modal.Section>
+                </Modal>
+            </div>
+        );
+    };
+
+    return renderContent();
 }

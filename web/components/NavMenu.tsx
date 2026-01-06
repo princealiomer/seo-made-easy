@@ -7,7 +7,6 @@ export function NavMenu() {
       <Link to="/" rel="home">
         Home
       </Link>
-
       <Link to="/404-monitor">
         404 Monitor
       </Link>

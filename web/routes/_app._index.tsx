@@ -1,4 +1,3 @@
-import { useFindMany } from "@gadgetinc/react";
 import {
   Badge,
   Banner,
@@ -6,162 +5,18 @@ import {
   Box,
   Button,
   Card,
-  DataTable,
   InlineGrid,
   InlineStack,
   Layout,
   Link,
   Page,
-  ProgressBar,
   Text,
 } from "@shopify/polaris";
-import { useEffect, useState } from "react";
-import { api } from "../api";
 import { OnboardingFlow } from "../components/OnboardingFlow";
 
-interface ProductWithMissingAlt {
-  productId: string;
-  title: string;
-  handle: string;
-  status: string;
-  productUrl: string;
-  storefrontUrl: string;
-  totalImages: number;
-  missingAltCount: number;
-  altTextCompletionPercent: number;
-  imagesWithoutAlt: Array<{ imageId: string; url: string }>;
-}
-
-interface MissingAltData {
-  productsWithMissingAlt: ProductWithMissingAlt[];
-  summary: {
-    totalProductsScanned: number;
-    totalImagesScanned: number;
-    productsWithIssues: number;
-    totalMissingAltImages: number;
-  };
-}
-
 export default function HomePage() {
-  const [missingAltData, setMissingAltData] = useState<MissingAltData | null>(
-    null
-  );
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  // Fetch products data for health score
-  const [{ data: products, fetching: fetchingProducts }] = useFindMany(
-    api.shopifyProduct,
-    {
-      select: {
-        id: true,
-        title: true,
-        handle: true,
-        seo: true,
-      },
-      first: 250,
-    }
-  );
-
-  // Fetch missing alt text data
-  const fetchMissingAltData = async () => {
-    try {
-      setLoading(true);
-      const result = await api.fetchProductsWithMissingAltText();
-      setMissingAltData(result.data);
-      setError(null);
-    } catch (err: any) {
-      console.error("Error fetching missing alt data:", err);
-      setError(err.message || "Failed to fetch SEO data");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchMissingAltData();
-  }, []);
-
-  // Calculate SEO Health Score
-  const calculateHealthScore = (): number => {
-    if (!products || products.length === 0 || !missingAltData) return 0;
-
-    const totalProducts = products.length;
-
-    // Alt text completion (30% weight)
-    const totalScanned =
-      missingAltData.summary.totalProductsScanned || totalProducts;
-    const productsWithCompleteAlt =
-      totalScanned - missingAltData.summary.productsWithIssues;
-    const altTextScore =
-      (Math.max(0, productsWithCompleteAlt) / (totalScanned || 1)) * 30;
-
-    // Meta title completion (25% weight)
-    const productsWithMetaTitle = products.filter((p) => {
-      const seo = p.seo as { title?: string; description?: string } | null;
-      return seo?.title && seo.title.trim() !== "";
-    }).length;
-    const metaTitleScore = (productsWithMetaTitle / totalProducts) * 25;
-
-    // Meta description completion (25% weight)
-    const productsWithMetaDesc = products.filter((p) => {
-      const seo = p.seo as { title?: string; description?: string } | null;
-      return seo?.description && seo.description.trim() !== "";
-    }).length;
-    const metaDescScore = (productsWithMetaDesc / totalProducts) * 25;
-
-    // Structured data (20% weight) - placeholder for now
-    const structuredDataScore = 0; // Will be calculated when Theme Extension is active
-
-    return Math.round(
-      altTextScore + metaTitleScore + metaDescScore + structuredDataScore
-    );
-  };
-
-  const healthScore = calculateHealthScore();
-
-  // Prepare data table rows
-  const tableRows =
-    missingAltData?.productsWithMissingAlt.slice(0, 5).map((product) => [
-      <Link
-        url={product.productUrl}
-        target="_blank"
-        removeUnderline
-        key={product.productId}
-      >
-        {product.title}
-      </Link>,
-      <InlineStack gap="200" key={`badges-${product.productId}`}>
-        <Badge tone="critical">{`No Alt Text (${product.missingAltCount})`}</Badge>
-      </InlineStack>,
-      <ProgressBar
-        progress={product.altTextCompletionPercent}
-        size="small"
-        tone={
-          (product.altTextCompletionPercent >= 80
-            ? "success"
-            : product.altTextCompletionPercent >= 50
-            ? "primary"
-            : "critical") as "success" | "primary" | "critical"
-        }
-        key={`progress-${product.productId}`}
-      />,
-      <Button
-        size="slim"
-        url={product.productUrl}
-        target="_blank"
-        key={`btn-${product.productId}`}
-      >
-        Fix Now
-      </Button>,
-    ]) || [];
-
   return (
-    <Page title="SEO Made Easy" primaryAction={{
-        content: "Refresh Data",
-        onAction: fetchMissingAltData,
-        loading: loading || fetchingProducts,
-    }}>
+    <Page title="SEO Made Easy">
       <Layout>
         {/* Onboarding Flow */}
         <Layout.Section>
@@ -178,112 +33,6 @@ export default function HomePage() {
             </p>
           </Banner>
         </Layout.Section>
-
-        {error && (
-            <Layout.Section>
-                <Banner tone="critical" title="Error loading SEO data">
-                    <p>{error}</p>
-                </Banner>
-            </Layout.Section>
-        )}
-
-        {/* Quick Stats - Populated with Real Data */}
-        <Layout.Section>
-          <InlineGrid columns={{ xs: 1, sm: 2, md: 4 }} gap="400">
-            <Card>
-              <BlockStack gap="200">
-                <Text variant="bodyMd" as="p" tone="subdued">
-                  Features Active
-                </Text>
-                <Text variant="heading2xl" as="p">
-                  6
-                </Text>
-                <Badge tone="success">Ready to Use</Badge>
-              </BlockStack>
-            </Card>
-
-            <Card>
-              <BlockStack gap="200">
-                <Text variant="bodyMd" as="p" tone="subdued">
-                  SEO Health Score
-                </Text>
-                <Text variant="heading2xl" as="p">
-                  {loading ? "--" : `${healthScore}/100`}
-                </Text>
-                <ProgressBar
-                    progress={healthScore}
-                    size="small"
-                    tone={
-                        (healthScore >= 80
-                            ? "success"
-                            : healthScore >= 50
-                                ? "primary"
-                                : "critical") as "success" | "primary" | "critical"
-                    }
-                />
-              </BlockStack>
-            </Card>
-
-            <Card>
-              <BlockStack gap="200">
-                <Text variant="bodyMd" as="p" tone="subdued">
-                  Missing Alt Text
-                </Text>
-                <Text variant="heading2xl" as="p">
-                   {loading ? "--" : missingAltData?.summary.totalMissingAltImages || 0}
-                </Text>
-                <Link url="/image-seo" removeUnderline>
-                  Fix Issues →
-                </Link>
-              </BlockStack>
-            </Card>
-
-            <Card>
-              <BlockStack gap="200">
-                <Text variant="bodyMd" as="p" tone="subdued">
-                  IndexNow Status
-                </Text>
-                <Text variant="heading2xl" as="p">
-                  --
-                </Text>
-                <Link url="/indexnow-settings" removeUnderline>
-                  Configure →
-                </Link>
-              </BlockStack>
-            </Card>
-          </InlineGrid>
-        </Layout.Section>
-
-        {/* Products Needing Attention Table */}
-        {missingAltData && missingAltData.productsWithMissingAlt.length > 0 && (
-            <Layout.Section>
-                <Card padding="0">
-                    <Box padding="400" paddingBlockEnd="0">
-                        <Text variant="headingLg" as="h2">
-                            Top SEO Issues
-                        </Text>
-                        <Text variant="bodyMd" as="p" tone="subdued">
-                            Products requiring immediate attention.
-                        </Text>
-                    </Box>
-                    <DataTable
-                        columnContentTypes={["text", "text", "text", "text"]}
-                        headings={[
-                            "Product",
-                            "Issues",
-                            "Alt Text Completion",
-                            "Action",
-                        ]}
-                        rows={tableRows}
-                    />
-                     <Box padding="400" borderBlockStartWidth="025" borderColor="border">
-                        <InlineStack align="center">
-                            <Button url="/image-seo" variant="plain">View all issues</Button>
-                        </InlineStack>
-                     </Box>
-                </Card>
-            </Layout.Section>
-        )}
 
         {/* Feature Cards */}
         <Layout.Section>
@@ -488,9 +237,6 @@ export default function HomePage() {
                     <li>✅ Enable "SEO Schema Injection"</li>
                     <li>✅ Enable "404 Error Tracker"</li>
                   </ul>
-                </li>
-                <li>
-                  <strong>Check Summary:</strong> Review the top issues above to see your current score
                 </li>
                 <li>
                   <strong>Fix Image Alt Text:</strong> Use{" "}
